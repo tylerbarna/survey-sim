@@ -1,6 +1,6 @@
 ## Summary
 
-> **Stack note**: Stacked on top of #24, #25, #26, #27 (`fix/detection-noise-pruning-unbinned-vt`), and `fix/blastwave-argus-grb-and-stacking`.
+> **Stack note**: Stacked on top of `fix/blastwave-argus-grb-and-stacking`.
 
 This PR replaces the unweighted folded-Gaussian Monte Carlo distance loop in `Skymap::coverage_3d` and `Skymap::coverage_3d_variable` with the exact closed-form BAYESTAR $r^2\,\mathcal{N}(r;\mu,\sigma)$ conditional distance integral (including negative `DISTMU` pixels), suppresses spurious $4\pi$ isotropic volumetric $\langle VT \rangle$ integration when a gravitational-wave `skymap` localization overrides sky coordinates and distances, wires instrument FoVs (`strategy.instrument()`), Galactic extinction, equatorial-symmetry-folded `inclination_EM` ($\in [0, \pi/2]$), and explosion-time context into `run_too_simulation`, fixes `SurveyStore::query_with_radius` to use wide-angle cone queries (`query_cone`), and adds optional unique `population_labels`, per-population `efficiency_grids` (including `save_result`/`load_result` JSON roundtrip), and `pre_survey_padding_days` boundary-bias correction to `SimulationPipeline`.
 
@@ -34,5 +34,5 @@ This PR replaces the unweighted folded-Gaussian Monte Carlo distance loop in `Sk
 
 ## Testing
 
-- All 118 non-ignored Rust library unit tests (`118 passed, 3 ignored`) and integration suites (`cargo test --lib && cargo test --test test_population_regression --test test_rate_recovery --test test_kilonova_imposters --test test_serialization`), including `test_bayestar_conditional_cdf_matches_r2_gaussian_quadrature` (`< 10^{-8}` agreement across positive and negative `DISTMU` down to $\mu = -7\sigma$) and `test_query_with_radius_wide_cone` ($8^\circ$ radius at `nside = 64`).
+- All 118 non-ignored Rust library unit tests (`118 passed, 3 ignored`) and all 19 integration suites (`cargo test --lib && cargo test --tests`), including `test_bayestar_conditional_cdf_matches_r2_gaussian_quadrature` (`< 10^{-8}` agreement across positive and negative `DISTMU` down to $\mu = -7\sigma$) and `test_query_with_radius_wide_cone` ($8^\circ$ radius at `nside = 64`).
 - All 32 Python pytest tests (`pytest python/tests/ -v`), including `test_skymap_too_multipop.py` verifying BAYESTAR $r^2$-weighted `coverage_3d` across $\mu > 0$ and $\mu < 0$, `effective_vt_gpc3_yr == 0.0` suppression under `skymap=` localization, ULTRASAT $204\text{ deg}^2$ ToO recovery with folded `inclination_EM` and `early_detection_fast_days`, distinct BNS vs. NSBH kilonova models/efficiency grids via labeled populations (plus `save_result`/`load_result` `efficiency_grids` roundtrip), and analytical `28 / 19` $\langle VT \rangle$ boundary recovery under `pre_survey_padding_days`.

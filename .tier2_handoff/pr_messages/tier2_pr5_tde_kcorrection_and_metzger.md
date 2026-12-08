@@ -1,7 +1,5 @@
 ## Summary
 
-> **Stack note**: Stacked on top of #24, #25, #26, and #27 (`fix/detection-noise-pruning-unbinned-vt`).
-
 This PR corrects the cosmological $(1 + z)$ bandwidth-compression sign, $1/\lambda$ AB photon-counting filter weight, and cross-band $K_{Q R}(z)$ generalization in `src/lightcurve/kcorrection.rs`, updates the semi-analytical TDE volumetric rate forecast engine (`src/efficiency/tde.rs`, `python/scripts/run_tde_rates_forecast.py`) to reproduce Karmen et al. (2026) Table 1 from first principles, wires redshift-dependent cosmic rate evolution $R(z)/R(0)$ into `PopulationGenerator::unbinned_vt_weight`, `CsmInteractionPopulation`, `efficiency::rates`, and `efficiency::imposters`, embeds the velocity-stratified multi-shell Metzger (2017) kilonova solver with Lambertian $\pi B_\nu$ surface flux in `src/lightcurve/parametric.rs`, and refreshes `SURVEY_PRESETS` / `KilonovaImposterAnalysis.for_survey` reference $\langle VT \rangle$ constants.
 
 ## Issues & Fixes
@@ -40,5 +38,5 @@ This PR corrects the cosmological $(1 + z)$ bandwidth-compression sign, $1/\lamb
 
 ## Testing
 
-- All 114 non-ignored Rust library unit tests (`114 passed, 3 ignored`) and integration suites (`cargo test --lib && cargo test --test test_kilonova_imposters --test test_rate_recovery --test test_population_regression --test test_csm_interaction`), including analytic power-law $F_\nu = \nu^0$ ($K(z) = -2.5\log_{10}(1 + z)$ to $< 10^{-10}$) and $F_\nu \propto \nu^\alpha$ $K$-correction checks, cross-band $g \to \mathrm{F129}$ blackbody $K_{g,\mathrm{F129}}(z)$, and Karmen et al. (2026) Table 1 benchmark tests (reproducing Rubin WFD Illustris `27,148/yr` vs. `26,873/yr` within `1.0%` and Roman Wide Illustris `69.8/yr` vs. `72.4/yr` within `3.5%`).
+- All 114 non-ignored Rust library unit tests (`114 passed, 3 ignored`) and all 19 integration suites (`cargo test --lib && cargo test --tests`), including analytic power-law $F_\nu = \nu^0$ ($K(z) = -2.5\log_{10}(1 + z)$ to $< 10^{-10}$) and $F_\nu \propto \nu^\alpha$ $K$-correction checks, cross-band $g \to \mathrm{F129}$ blackbody $K_{g,\mathrm{F129}}(z)$, and Karmen et al. (2026) Table 1 benchmark tests (reproducing Rubin WFD Illustris `27,148/yr` vs. `26,873/yr` within `1.0%` and Roman Wide Illustris `69.8/yr` vs. `72.4/yr` within `3.5%`).
 - All 29 Python pytest tests (`pytest python/tests/ -v`), including `test_tde_kcorrection_and_metzger.py` verifying Python `blackbody_k_correction`, `TdeRateForecast` presets/tabulated BHMFs, Madau & Dickinson (2014) cosmic SFR $\langle VT \rangle$ scaling on `CsmInteractionPopulation`, and AT2017gfo-like ($M_{\rm ej}=0.02\,M_\odot$, $v_{\rm ej}=0.15c$, $\kappa=1\text{ cm}^2\text{ g}^{-1}$ at $z \sim 0.01$) multi-shell `MetzgerKNModel` peak brightness.
