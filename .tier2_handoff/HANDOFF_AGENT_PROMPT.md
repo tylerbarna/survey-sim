@@ -9,10 +9,11 @@
 ```text
 Fetch `origin/scratch/tier2-pr-handoff` in `survey-sim` (fork `tylerbarna/survey-sim`, upstream `nuclear-multimessenger-astronomy/survey-sim`) and read `.tier2_handoff/HANDOFF_AGENT_PROMPT.md` plus `.tier2_handoff/pr_messages/*.md` without checking out handoff files onto any feature branch:
 
-  git fetch origin scratch/tier2-pr-handoff \
-    fix/tde-kcorrection-and-metzger-lock \
-    fix/blastwave-argus-grb-and-stacking \
-    fix/skymap-too-and-multipop-pipeline
+  git fetch origin \
+    +refs/heads/scratch/tier2-pr-handoff:refs/remotes/origin/scratch/tier2-pr-handoff \
+    +refs/heads/fix/tde-kcorrection-and-metzger-lock:refs/remotes/origin/fix/tde-kcorrection-and-metzger-lock \
+    +refs/heads/fix/blastwave-argus-grb-and-stacking:refs/remotes/origin/fix/blastwave-argus-grb-and-stacking \
+    +refs/heads/fix/skymap-too-and-multipop-pipeline:refs/remotes/origin/fix/skymap-too-and-multipop-pipeline
   git show origin/scratch/tier2-pr-handoff:.tier2_handoff/HANDOFF_AGENT_PROMPT.md
 
 Follow the submission instructions in `HANDOFF_AGENT_PROMPT.md` for whichever Tier-2 or companion PRs I ask you to submit. Keep commits and PR messages free of AI attribution or `Co-Authored-By` trailers, assign `tylerbarna`, request review from `mcoughlin` (plus `antoine-le-calloch` on PRs 6 and 7), and run the Rust + Python test suites before opening each PR.
@@ -118,6 +119,7 @@ All three Tier-2 branches are pushed cleanly to `origin` (`tylerbarna/survey-sim
 - **PR message**: `.tier2_handoff/pr_messages/tier2_pr6_blastwave_argus_grb_and_stacking.md`
 - **PR title**: `Align multi-band Blastwave indices, single-tile Argus FoV, OnAxisGrb rate scaling, and per-timescale stacking`
 - **Assignee / Reviewers**: `--assignee tylerbarna --reviewer mcoughlin,antoine-le-calloch` (touches `py_survey.rs` `fov_radius_deg` and `py_pipeline.rs` interacting with `6c71beb` PR #22)
+- **Pre-submission `tests/test_detection.rs` note**: `tests/test_detection.rs::test_rolling_window_preserves_snr_tiers_and_explosion_filter` (lines 288–308, not run by `.github/workflows/ci.yml` but executed by `cargo test --tests`) still contains `let multiplier = if stacked { 2 } else { 1 };` asserting the pre-PR 6 raw+stacked concatenation double-counting (`// Detection includes both raw observations and stacks, so each eligible point counts twice`). When rebasing `fix/blastwave-argus-grb-and-stacking` before opening PR 6, update `multiplier` to `1` in `tests/test_detection.rs` (and amend the commit) so all 19 integration test suites pass under `cargo test --tests`.
 - **Stack-note cleanup on rebase**: Once `#24`–`#27` merge and `fix/blastwave-argus-grb-and-stacking` is rebased directly onto `upstream/main`, drop the `> **Stack note**:` line from `/tmp/tier2_pr6.md` before calling `gh pr create`.
 - **Rebase & submit commands** (once PRs #24–#27 merge, or stacked directly):
   ```bash
@@ -143,9 +145,34 @@ All three Tier-2 branches are pushed cleanly to `origin` (`tylerbarna/survey-sim
 - **PR message**: `.tier2_handoff/pr_messages/tier2_pr7_skymap_too_and_multipop.md`
 - **PR title**: `Fix BAYESTAR 3D skymap CDF and skymap <VT>, ToO instrument/inclination wiring, and multi-population pipeline labels`
 - **Assignee / Reviewers**: `--assignee tylerbarna --reviewer mcoughlin,antoine-le-calloch` (touches `skymap.rs` and `py_pipeline.rs` skymap `<VT>` from `6c71beb` PR #22)
-- **Post-PR 5 Rebase Note**: When rebasing PR 7 onto `upstream/main` after PR 5 (`086ee84`) and PR 6 (`7126f03`) merge (`git rebase --onto upstream/main 7126f03 fix/skymap-too-and-multipop-pipeline`):
-  1. In `src/population/mod.rs` (`impl PopulationGenerator for TransientPopulation`): forward `fn rate_evolution(&self, z: f64) -> f64 { self.generator.rate_evolution(z) }`.
-  2. In `src/pipeline/mod.rs` and `python/src/py_pipeline.rs`: keep PR 7's `skymap.is_some()` `<VT>` suppression (`effective_vt = 0.0`) and `injection_duration_years` scaling, and in the binned `else` fallback use PR 5's `compute_rate_with_evolution(&eff_vs_z, 1.0, omega_full_sky, &cosmo, |z| pop.rate_evolution(z)) * injection_duration_years`.
+- **Post-PR 5 Rebase Note**: When rebasing PR 7 onto `upstream/main` after PR 5 (`086ee84`) and PR 6 (`7126f03`) merge (`git rebase --onto upstream/main <pr6_base_sha> fix/skymap-too-and-multipop-pipeline`, using `7126f03` or the updated PR 6 tip if `tests/test_detection.rs` was amended):
+  1. In `src/population/mod.rs` (`impl PopulationGenerator for TransientPopulation`) — **auto-merges without conflict markers, so inspect and edit manually before `git rebase --continue`**: forward `fn rate_evolution(&self, z: f64) -> f64 { self.generator.rate_evolution(z) }`.
+  2. In `src/pipeline/mod.rs`: git mis-anchors PR 5's hunk inside `let det_yr = if self.survey.duration_years > 0.0 { ... } else { <CONFLICT> }` of the `else if let Some(effective_vt) = unbinned_vt_opt` branch while leaving PR 7's outer `else` block calling `compute_rate` / `recover_rate` (removed from `use crate::efficiency::rates::{...}` by PR 5). Keep `0.0` in `unbinned_vt_opt`'s `else` branch, and replace the outer binned `else` block with:
+     ```rust
+     let unit_rate = compute_rate_with_evolution(
+         &eff_vs_z,
+         1.0,
+         omega_full_sky,
+         &self.cosmology,
+         |z| pop.rate_evolution(z),
+     );
+     let effective_vt = unit_rate * injection_duration_years;
+     let det_total = pop.volumetric_rate() * effective_vt;
+     let det_yr = if self.survey.duration_years > 0.0 {
+         det_total / self.survey.duration_years
+     } else {
+         0.0
+     };
+     let rec =
+         Some(recover_rate_from_vt(effective_vt, det_total, pop.volumetric_rate()));
+     (det_yr, det_total, rec)
+     ```
+  3. In `python/src/py_pipeline.rs`: `eff_vs_z` is already hoisted above `if skymap.is_some()` by PR 7, so resolve the conflicted binned `else` branch to:
+     ```rust
+     compute_rate_with_evolution(&eff_vs_z, 1.0, omega_full_sky, &cosmo, |z| {
+         pop.rate_evolution(z)
+     }) * injection_duration_years
+     ```
 - **Stack-note cleanup on rebase**: Once `#24`–`#27` and `fix/blastwave-argus-grb-and-stacking` merge and `fix/skymap-too-and-multipop-pipeline` is rebased directly onto `upstream/main`, drop the `> **Stack note**:` line from `/tmp/tier2_pr7.md` before calling `gh pr create` (or if opened after `#24`–`#27` merge while `fix/blastwave-argus-grb-and-stacking` is still open as `#<PR6>`, update the `> **Stack note**:` line to reference only `#<PR6>`).
 - **Rebase & submit commands**:
   ```bash
