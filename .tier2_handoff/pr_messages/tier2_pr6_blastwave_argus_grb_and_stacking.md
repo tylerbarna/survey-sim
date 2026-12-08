@@ -1,6 +1,6 @@
 ## Summary
 
-> **Stack note**: Branched off Tier-1 PR #27 (`fix/detection-noise-pruning-unbinned-vt`).
+> **Stack note**: Stacked on top of #24, #25, #26, and #27 (`fix/detection-noise-pruning-unbinned-vt`).
 
 This PR aligns `BlastwaveModel` multi-band output arrays with the global observation index contract (`vec![99.0; times_mjd.len()]`), upgrades EATS grid subsampling to 128 log-spaced nodes with power-law-exact log-flux interpolation, populates default optical/NIR `ugrizy` central frequencies and rest-frame host-galaxy dust extinction, sets the single-pseudotelescope tile FoV radius ($1.68^\circ$, $\sim 8.89\text{ deg}^2$) on Argus `SurveyStore` loaders while guarding against sub-horizon rows (`alt <= 0`) and non-deterministic `HashMap` `obs_id` ordering, scales `OnAxisGrbPopulation::volumetric_rate()` by the pre-filtered `n_eligible / n_total` catalog fraction, and unifies flux-averaging stacking onto post-explosion frames (`obs.mjd >= t_exp`) evaluated independently per timescale without multi-window + raw concatenation double-counting.
 

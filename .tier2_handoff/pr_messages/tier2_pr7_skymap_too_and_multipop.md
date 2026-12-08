@@ -1,6 +1,6 @@
 ## Summary
 
-> **Stack note**: Stacked on top of Tier-2 PR 6 (`fix/blastwave-argus-grb-and-stacking`).
+> **Stack note**: Stacked on top of #24, #25, #26, #27 (`fix/detection-noise-pruning-unbinned-vt`), and `fix/blastwave-argus-grb-and-stacking`.
 
 This PR replaces the unweighted folded-Gaussian Monte Carlo distance loop in `Skymap::coverage_3d` and `Skymap::coverage_3d_variable` with the exact closed-form BAYESTAR $r^2\,\mathcal{N}(r;\mu,\sigma)$ conditional distance integral (including negative `DISTMU` pixels), suppresses spurious $4\pi$ isotropic volumetric $\langle VT \rangle$ integration when a gravitational-wave `skymap` localization overrides sky coordinates and distances, wires instrument FoVs (`strategy.instrument()`), Galactic extinction, equatorial-symmetry-folded `inclination_EM` ($\in [0, \pi/2]$), and explosion-time context into `run_too_simulation`, fixes `SurveyStore::query_with_radius` to use wide-angle cone queries (`query_cone`), and adds optional unique `population_labels`, per-population `efficiency_grids` (including `save_result`/`load_result` JSON roundtrip), and `pre_survey_padding_days` boundary-bias correction to `SimulationPipeline`.
 
