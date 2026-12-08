@@ -7,14 +7,17 @@
 ## Quick Agent Prompt (Copy-Paste on Another Machine)
 
 ```text
-Fetch `origin/scratch/tier2-pr-handoff` in `survey-sim` (fork `tylerbarna/survey-sim`, upstream `nuclear-multimessenger-astronomy/survey-sim`) and read `.tier2_handoff/HANDOFF_AGENT_PROMPT.md` plus `.tier2_handoff/pr_messages/*.md` without checking out handoff files onto any feature branch:
+Fetch `tylerbarna/scratch/tier2-pr-handoff` in `survey-sim` (fork `tylerbarna/survey-sim`, upstream `nuclear-multimessenger-astronomy/survey-sim`) and read `.tier2_handoff/HANDOFF_AGENT_PROMPT.md` plus `.tier2_handoff/pr_messages/*.md` without checking out handoff files onto any feature branch (works regardless of whether `origin` on this machine points to the fork or upstream, or uses `--single-branch`):
 
-  git fetch origin \
-    +refs/heads/scratch/tier2-pr-handoff:refs/remotes/origin/scratch/tier2-pr-handoff \
-    +refs/heads/fix/tde-kcorrection-and-metzger-lock:refs/remotes/origin/fix/tde-kcorrection-and-metzger-lock \
-    +refs/heads/fix/blastwave-argus-grb-and-stacking:refs/remotes/origin/fix/blastwave-argus-grb-and-stacking \
-    +refs/heads/fix/skymap-too-and-multipop-pipeline:refs/remotes/origin/fix/skymap-too-and-multipop-pipeline
-  git show origin/scratch/tier2-pr-handoff:.tier2_handoff/HANDOFF_AGENT_PROMPT.md
+  git remote get-url tylerbarna >/dev/null 2>&1 || git remote add tylerbarna https://github.com/tylerbarna/survey-sim.git
+  git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/nuclear-multimessenger-astronomy/survey-sim.git
+  git fetch tylerbarna \
+    +refs/heads/scratch/tier2-pr-handoff:refs/remotes/tylerbarna/scratch/tier2-pr-handoff \
+    +refs/heads/fix/tde-kcorrection-and-metzger-lock:refs/remotes/tylerbarna/fix/tde-kcorrection-and-metzger-lock \
+    +refs/heads/fix/blastwave-argus-grb-and-stacking:refs/remotes/tylerbarna/fix/blastwave-argus-grb-and-stacking \
+    +refs/heads/fix/skymap-too-and-multipop-pipeline:refs/remotes/tylerbarna/fix/skymap-too-and-multipop-pipeline
+  git fetch upstream +refs/heads/main:refs/remotes/upstream/main
+  git show tylerbarna/scratch/tier2-pr-handoff:.tier2_handoff/HANDOFF_AGENT_PROMPT.md
 
 Follow the submission instructions in `HANDOFF_AGENT_PROMPT.md` for whichever Tier-2 or companion PRs I ask you to submit. Keep commits and PR messages free of AI attribution or `Co-Authored-By` trailers, assign `tylerbarna`, request review from `mcoughlin` (plus `antoine-le-calloch` on PRs 6 and 7), and run the Rust + Python test suites before opening each PR.
 ```
@@ -51,9 +54,11 @@ All four Tier-1 PRs (`#24`–`#27`) have already been validated and merged upstr
 - **Backup patch**: `.tier2_handoff/patches/companion1_fiestaem_csm_wind_photosphere.patch`
 - **PR message**: `.tier2_handoff/pr_messages/companion1_fiestaem_csm_wind_photosphere.md`
 - **PR title**: `Fix CSM wind photosphere sign for eta > 1, extend high-z nu grid, and expose Arnett temperature_floor`
-- **Submit command** (when instructed; run `git show` from the `survey-sim` clone after `git fetch origin scratch/tier2-pr-handoff`):
+- **Submit command** (when instructed; run from any `survey-sim` clone):
   ```bash
-  git show origin/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/companion1_fiestaem_csm_wind_photosphere.md > /tmp/companion1_fiestaem_csm_wind_photosphere.md
+  git remote get-url tylerbarna >/dev/null 2>&1 || git remote add tylerbarna https://github.com/tylerbarna/survey-sim.git
+  git fetch tylerbarna +refs/heads/scratch/tier2-pr-handoff:refs/remotes/tylerbarna/scratch/tier2-pr-handoff
+  git show tylerbarna/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/companion1_fiestaem_csm_wind_photosphere.md > /tmp/companion1_fiestaem_csm_wind_photosphere.md
   gh pr create \
     --repo nuclear-multimessenger-astronomy/fiestaEM \
     --base main \
@@ -69,9 +74,11 @@ All four Tier-1 PRs (`#24`–`#27`) have already been validated and merged upstr
 - **Backup patch**: `.tier2_handoff/patches/companion2_lightcurve_fitting_metzger_afterglow.patch`
 - **PR message**: `.tier2_handoff/pr_messages/companion2_lightcurve_fitting_metzger_afterglow.md`
 - **PR title**: `Implement multi-shell Metzger (2017) kilonova solver with Lambertian pi*B_nu and t_b-scaled Afterglow softplus`
-- **Submit command** (when instructed; run `git show` from the `survey-sim` clone after `git fetch origin scratch/tier2-pr-handoff`):
+- **Submit command** (when instructed; run from any `survey-sim` clone):
   ```bash
-  git show origin/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/companion2_lightcurve_fitting_metzger_afterglow.md > /tmp/companion2_lightcurve_fitting_metzger_afterglow.md
+  git remote get-url tylerbarna >/dev/null 2>&1 || git remote add tylerbarna https://github.com/tylerbarna/survey-sim.git
+  git fetch tylerbarna +refs/heads/scratch/tier2-pr-handoff:refs/remotes/tylerbarna/scratch/tier2-pr-handoff
+  git show tylerbarna/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/companion2_lightcurve_fitting_metzger_afterglow.md > /tmp/companion2_lightcurve_fitting_metzger_afterglow.md
   gh pr create \
     --repo boom-astro/lightcurve-fitting \
     --base main \
@@ -86,7 +93,9 @@ All four Tier-1 PRs (`#24`–`#27`) have already been validated and merged upstr
 
 ## 3. Prepared Unsubmitted Tier-2 Branches (`nuclear-multimessenger-astronomy/survey-sim`)
 
-All three Tier-2 branches are rebased onto `upstream/main` (`3c4c222`), verified with 0 test failures across all Rust unit/integration suites and Python pytest suites, and pushed cleanly to `origin` (`tylerbarna/survey-sim`) with zero handoff files:
+All three Tier-2 branches are rebased onto `upstream/main` (`3c4c222`), verified with 0 test failures across all Rust unit/integration suites and Python pytest suites, and pushed cleanly to `tylerbarna/survey-sim` with zero handoff files.
+
+> **Recommended merge order**: PR 5 (`11685aa`) and PR 6 (`7e00680`) sit independently on `upstream/main` (`3c4c222`) and merge cleanly together in either order with zero conflicts and 100% passing tests. Merge PR 5 and PR 6 first, then rebase PR 7 (`f476c92`, stacked on PR 6 `7e00680`) onto `upstream/main` using the **Post-PR 5 Rebase Note** below. (If PR 6 and PR 7 ever merge *before* PR 5, rebasing PR 5 onto `upstream/main` via `git rebase --onto upstream/main 3c4c222 fix/tde-kcorrection-and-metzger-lock` requires the exact same 3-file resolution in `src/population/mod.rs` — **which auto-merges silently without conflict markers, so manually add `TransientPopulation::rate_evolution`!** — plus `src/pipeline/mod.rs` and `python/src/py_pipeline.rs`, pushing to `tylerbarna`.)
 
 ### Tier-2 PR 5 — `fix/tde-kcorrection-and-metzger-lock`
 - **Fork branch**: `tylerbarna/survey-sim` → `fix/tde-kcorrection-and-metzger-lock` (`11685aa`, rebased directly onto `upstream/main` `3c4c222`)
@@ -96,9 +105,14 @@ All three Tier-2 branches are rebased onto `upstream/main` (`3c4c222`), verified
 - **Post-Companion-2 note**: `src/lightcurve/parametric.rs` already embeds `metzger_kn_mags_multishell` so `survey-sim` works immediately without pointing `Cargo.toml` at a fork. Once Companion 2 merges into `boom-astro/lightcurve-fitting:main`, run `cargo update -p lightcurve-fitting` on this branch if desired to lock the upstream commit in `Cargo.lock`.
 - **Submit commands** (when instructed):
   ```bash
-  git fetch upstream main
-  git checkout fix/tde-kcorrection-and-metzger-lock
-  git show origin/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/tier2_pr5_tde_kcorrection_and_metzger.md > /tmp/tier2_pr5.md
+  git remote get-url tylerbarna >/dev/null 2>&1 || git remote add tylerbarna https://github.com/tylerbarna/survey-sim.git
+  git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/nuclear-multimessenger-astronomy/survey-sim.git
+  git fetch upstream +refs/heads/main:refs/remotes/upstream/main
+  git fetch tylerbarna \
+    +refs/heads/scratch/tier2-pr-handoff:refs/remotes/tylerbarna/scratch/tier2-pr-handoff \
+    +refs/heads/fix/tde-kcorrection-and-metzger-lock:refs/remotes/tylerbarna/fix/tde-kcorrection-and-metzger-lock
+  git checkout -B fix/tde-kcorrection-and-metzger-lock tylerbarna/fix/tde-kcorrection-and-metzger-lock
+  git show tylerbarna/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/tier2_pr5_tde_kcorrection_and_metzger.md > /tmp/tier2_pr5.md
   gh pr create \
     --repo nuclear-multimessenger-astronomy/survey-sim \
     --base main \
@@ -116,9 +130,14 @@ All three Tier-2 branches are rebased onto `upstream/main` (`3c4c222`), verified
 - **Assignee / Reviewers**: `--assignee tylerbarna --reviewer mcoughlin,antoine-le-calloch` (touches `py_survey.rs` `fov_radius_deg` and `py_pipeline.rs` interacting with `6c71beb` PR #22)
 - **Submit commands** (when instructed):
   ```bash
-  git fetch upstream main
-  git checkout fix/blastwave-argus-grb-and-stacking
-  git show origin/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/tier2_pr6_blastwave_argus_grb_and_stacking.md > /tmp/tier2_pr6.md
+  git remote get-url tylerbarna >/dev/null 2>&1 || git remote add tylerbarna https://github.com/tylerbarna/survey-sim.git
+  git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/nuclear-multimessenger-astronomy/survey-sim.git
+  git fetch upstream +refs/heads/main:refs/remotes/upstream/main
+  git fetch tylerbarna \
+    +refs/heads/scratch/tier2-pr-handoff:refs/remotes/tylerbarna/scratch/tier2-pr-handoff \
+    +refs/heads/fix/blastwave-argus-grb-and-stacking:refs/remotes/tylerbarna/fix/blastwave-argus-grb-and-stacking
+  git checkout -B fix/blastwave-argus-grb-and-stacking tylerbarna/fix/blastwave-argus-grb-and-stacking
+  git show tylerbarna/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/tier2_pr6_blastwave_argus_grb_and_stacking.md > /tmp/tier2_pr6.md
   gh pr create \
     --repo nuclear-multimessenger-astronomy/survey-sim \
     --base main \
@@ -165,12 +184,18 @@ All three Tier-2 branches are rebased onto `upstream/main` (`3c4c222`), verified
 - **Stack-note cleanup on rebase**: If opened while `fix/blastwave-argus-grb-and-stacking` is open as `#<PR6>`, optionally update the `> **Stack note**:` line in `/tmp/tier2_pr7.md` to reference `#<PR6> (\`fix/blastwave-argus-grb-and-stacking\`)`. Once `fix/blastwave-argus-grb-and-stacking` (`7e00680`) merges and `fix/skymap-too-and-multipop-pipeline` is rebased directly onto `upstream/main`, drop the `> **Stack note**:` line from `/tmp/tier2_pr7.md` before calling `gh pr create`.
 - **Rebase & submit commands**:
   ```bash
-  git fetch upstream main
-  git checkout fix/skymap-too-and-multipop-pipeline
-  git show origin/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/tier2_pr7_skymap_too_and_multipop.md > /tmp/tier2_pr7.md
-  # If PR 6 (7e00680) is already merged into upstream/main, rebase onto upstream/main (see Post-PR 5 Rebase Note if PR 5 11685aa also merged), push, and drop the Stack note line:
+  git remote get-url tylerbarna >/dev/null 2>&1 || git remote add tylerbarna https://github.com/tylerbarna/survey-sim.git
+  git remote get-url upstream >/dev/null 2>&1 || git remote add upstream https://github.com/nuclear-multimessenger-astronomy/survey-sim.git
+  git fetch upstream +refs/heads/main:refs/remotes/upstream/main
+  git fetch tylerbarna \
+    +refs/heads/scratch/tier2-pr-handoff:refs/remotes/tylerbarna/scratch/tier2-pr-handoff \
+    +refs/heads/fix/blastwave-argus-grb-and-stacking:refs/remotes/tylerbarna/fix/blastwave-argus-grb-and-stacking \
+    +refs/heads/fix/skymap-too-and-multipop-pipeline:refs/remotes/tylerbarna/fix/skymap-too-and-multipop-pipeline
+  git checkout -B fix/skymap-too-and-multipop-pipeline tylerbarna/fix/skymap-too-and-multipop-pipeline
+  git show tylerbarna/scratch/tier2-pr-handoff:.tier2_handoff/pr_messages/tier2_pr7_skymap_too_and_multipop.md > /tmp/tier2_pr7.md
+  # If PR 6 (7e00680) is already merged into upstream/main, rebase onto upstream/main (see Post-PR 5 Rebase Note if PR 5 11685aa also merged), push to tylerbarna, and drop the Stack note line:
   # git rebase --onto upstream/main 7e00680 fix/skymap-too-and-multipop-pipeline
-  # git push --force-with-lease origin fix/skymap-too-and-multipop-pipeline
+  # git push --force-with-lease tylerbarna fix/skymap-too-and-multipop-pipeline
   # python3 -c 'import pathlib, re; p = pathlib.Path("/tmp/tier2_pr7.md"); p.write_text(re.sub(r"\n> \*\*Stack note\*\*:[^\n]*\n", "", p.read_text()))'
   gh pr create \
     --repo nuclear-multimessenger-astronomy/survey-sim \
